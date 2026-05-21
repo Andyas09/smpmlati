@@ -1,0 +1,56 @@
+ALUR SISTEM PENDAFTARAN PPDB AISYA (LOGIC FLOW)
+==============================================
+
+1. TAHAP PENDAFTARAN & AKTIVASI AKUN
+   - Calon Siswa melakukan registrasi di halaman 'Daftar'.
+   - Sistem mengirimkan kode OTP ke WhatsApp pendaftar.
+   - Pendaftar melakukan verifikasi OTP untuk mengaktifkan akun.
+
+2. TAHAP ADMINISTRASI (PEMBAYARAN)
+   - Siswa login ke Dashboard Siswa.
+   - Siswa melakukan pembayaran biaya pendaftaran (Terintegrasi Midtrans).
+   - Fitur pengisian data hanya akan terbuka (unlocked) setelah status pembayaran 'Berhasil'.
+
+3. TAHAP PENGISIAN DATA & BERKAS
+   - Siswa mengisi Formulir Pendaftaran (Data Diri, Alamat, Orang Tua, & Nilai Rapor).
+   - Siswa mengunggah Berkas Persyaratan (Pas Foto, KK, Akta, KTP Ortu, Ijazah/SKL).
+   - Siswa memilih Jalur Pendaftaran (Reguler atau Prestasi).
+
+4. TAHAP VERIFIKASI AWAL (ADMIN)
+   - Admin mengecek kelengkapan data dan validitas bukti berkas.
+   - Admin mengubah status pendaftar menjadi 'Diverifikasi' jika data sudah benar.
+   - Sistem mengirimkan Undangan Seleksi otomatis kepada siswa yang lolos verifikasi.
+
+5. TAHAP SELEKSI & INPUT NILAI (PETUGAS)
+   - Petugas melakukan seleksi/tes (Wawancara, Tes Akademik, dll).
+   - Petugas menginput nilai hasil seleksi ke dalam sistem melalui modul Petugas.
+
+6. TAHAP PENGUMUMAN FINAL (ADMIN)
+   - Admin meninjau nilai hasil seleksi secara keseluruhan.
+   - Admin menentukan status kelulusan (Lulus / Tidak Lulus) secara manual berdasarkan akumulasi nilai.
+
+KRITERIA PENILAIAN KELULUSAN
+============================
+
+Penilaian kelulusan bersifat 'Manual Decision' oleh Admin dengan mempertimbangkan:
+
+1. KOMPONEN NILAI AKADEMIK (DIINPUT SISWA):
+   - Rerata Nilai Rapor Kelas 4 (Smt 1-2), Kelas 5 (Smt 1-2), dan Kelas 6 (Smt 1).
+   - Mata Pelajaran: Pendidikan Pancasila, Bahasa Indonesia, Matematika, dan IPA.
+
+2. KOMPONEN NILAI SELEKSI (DIINPUT PETUGAS):
+   - Nilai Tes Matematika.
+   - Nilai Tes Bahasa Indonesia.
+   - Nilai Tes Pendidikan Agama Islam (PAI).
+   - Nilai Kemampuan Membaca Al-Quran (BTQ).
+
+3. STATUS ADMINISTRASI:
+   - Kelengkapan berkas fisik/digital (KK, Akta, Ijazah, dll).
+   - Status Pembayaran Pendaftaran.
+
+HASIL AKHIR:
+- Admin meninjau seluruh nilai di atas pada halaman 'Detail Nilai Seleksi'.
+- Jika memenuhi standar kriteria sekolah, Admin mengubah status menjadi 'Lulus'.
+- Siswa yang Lulus akan menerima Pengumuman dan Dokumen Kelulusan via sistem/WhatsApp.
+   - Admin mengirimkan Pengumuman Kelulusan secara resmi melalui sistem.
+   - Siswa dapat melihat status kelulusan dan mengunduh Invoice/Bukti di Dashboard Siswa.

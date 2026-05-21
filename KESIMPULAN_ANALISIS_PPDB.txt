@@ -1,0 +1,23 @@
+KESIMPULAN ANALISIS SISTEM PPDB AISYA
+
+Berdasarkan analisis pada *source code* dan logika sistem (termasuk folder `admin/` dan `siswa/`), berikut adalah jawaban dan kesimpulan dari ketiga poin yang ditanyakan:
+
+1. Apa yang terjadi ketika pengiriman dokumen undangan atau kelulusan secara bersamaan sebanyak 10 akun atau lebih?
+   - Proses pengiriman dokumen (baik di `kirim_pengumuman.php` maupun `kirim_kelulusan.php`) dilakukan menggunakan perulangan (`while loop`) yang memproses data satu per satu secara sinkron (tanpa sistem *background process* atau *queueing*).
+   - Di dalam perulangan tersebut, sistem melakukan *render* PDF menggunakan pustaka `Dompdf` dan melakukan panggilan API untuk mengirim WhatsApp (`sendWhatsAppMedia`). Masing-masing proses ini memakan resource dan waktu (API WhatsApp memiliki *timeout* hingga 60 detik).
+   - Jika dilakukan pada 10 akun atau lebih, halaman web akan mengalami proses *loading* yang sangat lama (terasa *hang*).
+   - Sangat besar kemungkinannya akan terjadi "Timeout" (PHP Fatal error: Maximum execution time exceeded) karena melampaui batas eksekusi *default* PHP (biasanya 30 detik), mengingat sistem tidak menggunakan `set_time_limit(0)`.
+   - CATATAN KHUSUS: Pada file `admin/kirim_kelulusan.php`, terdapat limitasi *hardcoded* (`ORDER BY p.id DESC LIMIT 5`). Artinya, berapapun jumlah siswa yang diluluskan/ditolak, sistem HANYA akan memproses dan mengirimkan pesan maksimal ke 5 akun terbaru saja dalam satu kali eksekusi.
+   - Jika *timeout* terjadi di pertengahan proses `kirim_pengumuman.php`, *query update* status (`UPDATE pendaftaran SET status_verifikasi = 'Sudah Diumumkan'`) yang berada di luar loop gagal dieksekusi, menyebabkan status pendaftar tidak berubah dan berisiko terkirim ganda di kemudian hari.
+
+2. Jika calon siswa tidak lulus, apa yang terjadi?
+   - Saat admin menentukan status menjadi "Tidak Lulus" dan mengirimkan pengumuman, sistem akan membuatkan file PDF Surat Keterangan Seleksi dengan tulisan "DINYATAKAN: TIDAK LULUS".
+   - File PDF dan notifikasi akan berhasil terkirim melalui pesan WhatsApp siswa.
+   - Sistem lalu menginputkan data ke tabel `pengumuman` dengan status 'TIDAK LULUS'.
+   - NAMUN, ketika siswa login dan mengecek halaman portal pengumuman (`siswa/pengumuman.php`), sistem melakukan query yang dikunci ke status lulus (`SELECT * FROM pengumuman WHERE ... AND status = 'lulus'`). 
+   - Akibatnya, siswa yang tidak lulus TIDAK BISA melihat/mendownload file PDF dokumen ketidaklulusannya dari dalam portal. Portal hanya akan menampilkan blok informasi *fallback* yang bertuliskan: "Maaf, Anda dinyatakan TIDAK LULUS." 
+
+3. Apakah di sistem ada kuota pendaftaran, dan apa yang terjadi jika kuota penuh?
+   - Berdasarkan penelusuran terhadap struktur database (`ppdb_aisya.sql`) dan logika penyimpanan formulir pendaftaran (`siswa/simpan.php` serta `siswa/simpan_akun.php`), TIDAK ADA mekanisme kuota maupun pembatasan kapasitas (*limit*) di dalam sistem ini.
+   - Tidak ada validasi yang mengecek "Apakah pendaftar sudah mencapai N orang?".
+   - Karena tidak ada kuota (misal di-set 20 kuota), maka pendaftaran tidak akan pernah "penuh". Sistem akan terus membolehkan ratusan hingga ribuan siswa baru untuk membuat akun dan mendaftar secara bebas selama pendaftaran tidak ditutup secara manual (misalnya dengan menghapus tombol daftar/menutup sistem).
